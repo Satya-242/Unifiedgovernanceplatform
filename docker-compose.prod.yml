@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  db:
+    restart: always
+
+  redis:
+    restart: always
+
+  backend:
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4 --timeout 120
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.prod
+    volumes:
+      - ./backend/staticfiles:/app/staticfiles
+      - ./backend/media:/app/media
+    ports: []
+    restart: always
+
+  frontend:
+    volumes: []
+    ports: []
+    restart: always
+
+  nginx:
+    restart: always
+
+  celery:
+    command: celery -A config worker -l INFO
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.prod
+    volumes: []
+    restart: always
+
+  celery-beat:
+    command: celery -A config beat -l INFO
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.prod
+    volumes: []
+    restart: always
